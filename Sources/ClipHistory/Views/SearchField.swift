@@ -67,6 +67,7 @@ struct SearchField: NSViewRepresentable {
         }
 
         func control(_ control: NSControl, textView: NSTextView, doCommandBy selector: Selector) -> Bool {
+            if textView.hasMarkedText() { return false }
             // Detail (full-content) view is open: arrows/esc drive it, not the caret.
             if parent.isExpanded {
                 switch selector {

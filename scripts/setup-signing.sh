@@ -45,4 +45,4 @@ security import "$TMP/identity.p12" -k "$KEYCHAIN" -P cliphistory \
 echo "Done. Identity '$CN' is now available:"
 security find-identity -v -p codesigning | grep "$CN" || true
 echo
-echo "Next: run ./build-app.sh. macOS will prompt once -> click 'Always Allow'."
+echo "Build with CODE_SIGN_IDENTITY=\"$CN\" ./scripts/build-app.sh"

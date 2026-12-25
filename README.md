@@ -1,109 +1,70 @@
-# ClipHistory
+<p align="center"><img src="Resources/ClipHistory.png" width="96" alt="ClipHistory"></p>
+<h1 align="center">ClipHistory</h1>
+<p align="center">Press <kbd>⇧ ⌘ V</kbd>, find a clip and paste it back into your editor.</p>
+<p align="center"><a href="https://github.com/jhln22/ClipHistory/releases/latest"><b>Download for Mac</b></a> · <a href="README.zh-CN.md">简体中文</a> · <a href="PRIVACY.md">Privacy</a> · <a href="CHANGELOG.md">Changelog</a></p>
 
-A tiny, open-source macOS clipboard-history manager — an MIT-licensed alternative
-to apps like *Paste*. Lives in the menu bar, captures everything you copy, and
-brings it back with **⇧⌘V**.
+Independent fork by **[jhln22](https://github.com/jhln22)**, based on [Nico Banegas’s ClipHistory v1.2](https://github.com/Banegasn/clip-history/tree/v1.2). [Upstream MIT license](LICENSES/MIT-upstream.txt) · [MITNC-1.0 contributions](LICENSE)
 
-![menu bar agent](https://img.shields.io/badge/macOS-14%2B-blue) ![Swift](https://img.shields.io/badge/Swift-6-orange)
+![Pinned clips on the left, searchable history in the center and a multiline preview on the right](docs/screenshots/hero.png)
 
-<p align="center">
-  <img src="docs/screenshot.png" alt="ClipHistory panel — searchable clipboard history with text and image entries" width="660">
-</p>
+## One shortcut, three panels
 
-## Download
+- **Find a clip.** Search locally saved text, images and file references. Choose a limit of 100, 200, 500 or 1,000 unpinned items.
+- **Keep favorites nearby.** Pin an item to the left panel. Click × to unpin it without deleting it.
+- **Check before pasting.** Hover over a long entry or image to open a preview when needed. Click a row to paste, or Option-click to copy only.
 
-**[⬇︎ Download the latest .dmg](https://github.com/banegasn/clip-history/releases/latest)** — open it, drag **ClipHistory** to **Applications**, then:
+This fork adds a separate favorites panel, hover previews, compact rows, capture filters and a configurable shortcut. It also checks the paste destination and avoids recentering the list during background refresh. The interface uses Chinese and English.
 
-1. The app isn't notarized by Apple, so on first launch macOS warns it "cannot be checked". Open **System Settings ▸ Privacy & Security** and click **Open Anyway** (or run `xattr -dr com.apple.quarantine /Applications/ClipHistory.app`).
-2. Grant **Accessibility** when asked — required so it can paste with ⌘V.
+<details>
+<summary>Dark mode, compact list, preview and preferences</summary>
 
-Prefer to build it yourself? See [Build & run](#build--run) below.
+![Dark appearance](docs/screenshots/dark-mode.png)
+![Preview of a release checklist](docs/screenshots/preview.png)
+<img src="docs/screenshots/compact.png" width="46%" alt="Compact history"> <img src="docs/screenshots/settings.png" width="46%" alt="Settings">
 
-## Features
+Screenshots use the app’s SwiftUI views with synthetic clips.
+</details>
 
-- **⇧⌘V** opens a centered, searchable history panel.
-- Captures **text, images, and files** copied from anywhere.
-- **Persists to disk** (SQLite) and survives reboots — capped at the 200 most recent items.
-- **Type to filter**, ↑/↓ to move, **Enter** (or click) to paste straight into the app you were using, **Esc** to dismiss.
-- **→ expands** a clip to its full content (multi-line text, larger image); **←** or **Esc** goes back. Rows show a 2-line preview.
-- **Delete an entry** with ⌘⌫ (or ⌫/⌦ when the search box is empty).
-- **Pin favorites** with ⌘P — pinned clips float to the top and are never evicted by the 200-item cap.
-- **Jump 5 rows** at a time with ⌥↑ / ⌥↓.
-- Detail view shows an **Open Link** button when the clip is a web URL.
-- Menu-bar only — no Dock icon, no window clutter.
-- Skips content marked *concealed*/*transient* by password managers.
+## Install
 
-## Requirements
+1. On **Apple silicon running macOS 14 or later**, download the [DMG or ZIP](https://github.com/jhln22/ClipHistory/releases/latest). Check the downloaded file with `shasum -a 256 <file>` against the release’s SHA256SUMS.txt.
+2. Quit any other ClipHistory build. Keep a backup before replacing an older app of the same name. Drag ClipHistory into Applications and open it from there.
+3. The release uses an ad-hoc signature and has no Apple notarization. macOS may block launch. Only if you trust the build, review the warning in **System Settings → Privacy & Security**. You can also build from source below.
+4. Enable ClipHistory in **Privacy & Security → Accessibility** for automatic paste. Without access, select a clip and press ⌘V yourself.
 
-- macOS 14+
-- Swift toolchain (Xcode or Command Line Tools — `xcode-select --install`)
+**Upgrading from upstream or a development build?** This distribution has a separate bundle identifier, preferences and database. Old history stays in its original directory. No automatic migration is performed. Review exclusions before copying sensitive content. You may need to grant access again after an update.
 
-## Build & run
+## Keyboard and mouse
 
-```bash
-./setup-signing.sh      # once: creates a stable self-signed code-signing identity
-./build-app.sh          # compiles + assembles (+ installs to /Applications if present)
-open ClipHistory.app    # launch it
-```
-
-To install: `cp -R ClipHistory.app /Applications/`. Once it lives in
-`/Applications`, `./build-app.sh` refreshes that copy in place on every build.
-
-Prefer SwiftPM directly? `swift run -c release` works too (but you won't get the
-`.app` bundle / menu-bar agent niceties).
-
-### Why `setup-signing.sh`?
-
-macOS grants Accessibility permission against a binary's *designated requirement*.
-An **ad-hoc** signature embeds the binary hash, so every rebuild invalidates the
-grant. `setup-signing.sh` creates a self-signed code-signing certificate; the
-build then signs with it, producing a stable requirement
-(`identifier "com.nico.cliphistory" and certificate leaf = H"…"`) that survives
-rebuilds. Grant Accessibility once and you're done.
-
-## First-run permissions
-
-macOS will ask for **Accessibility** permission the first time. This is required
-so the app can synthesize the ⌘V keystroke that pastes the chosen item into your
-previously-focused app.
-
-- System Settings ▸ Privacy & Security ▸ **Accessibility** → enable **ClipHistory**.
-
-Without it, selecting an item still copies it to the clipboard — you'd just press
-⌘V yourself.
-
-> With `setup-signing.sh` done, the grant survives rebuilds. Running from
-> `/Applications` is recommended for the most stable experience. If you ever
-> switch signing identity, reset the stale grant with
-> `tccutil reset Accessibility com.nico.cliphistory` and re-grant once.
-
-## How it works
-
-| Concern | Approach |
+| Action | Control |
 |---|---|
-| Detect copies | Poll `NSPasteboard.changeCount` every 0.4s (macOS has no clipboard-change event). |
-| Global shortcut | Carbon `RegisterEventHotKey` (system-wide, no Accessibility needed to *listen*). |
-| Paste back | Re-activate the prior app, then post a synthetic ⌘V via `CGEvent` (needs Accessibility). |
-| Storage | SQLite at `~/Library/Application Support/ClipHistory/store.sqlite`; images stored as PNG blobs, thumbnails kept in memory. |
-| UI | SwiftUI panel hosted in a floating `NSPanel`. |
+| Show history | ⇧⌘V by default |
+| Move / jump five rows | ↑ ↓ / ⌥↑ ⌥↓ |
+| Switch lists / toggle pin | Tab / ⌘P |
+| Expand / go back | → / ← |
+| Paste / copy only | Return or click / Option-click |
+| Delete / dismiss | ⌘⌫ / Esc |
 
-## Project layout
+## Privacy
 
+History is stored locally in SQLite without application-level encryption. Pause recording, exclude apps or disable individual capture types in Settings. Sensitive-item flags cannot identify every secret. Read [storage and deletion details](PRIVACY.md).
+
+## Build and test
+
+Use macOS 14+ with a Swift 6 toolchain. The release packages target Apple silicon. Other architectures have not been verified.
+
+```sh
+git clone https://github.com/jhln22/ClipHistory.git
+cd ClipHistory
+swift test
+./scripts/build-app.sh
+open ClipHistory.app
 ```
-Sources/ClipHistory/
-  main.swift            Entry point (accessory/menu-bar app)
-  AppDelegate.swift     Wires status item, hotkey, monitor, panel together
-  ClipboardMonitor.swift  Pasteboard polling + capture
-  ClipboardStore.swift  SQLite persistence (insert/dedupe/cap/read)
-  ClipItem.swift        Model
-  ImageUtil.swift       Thumbnail generation
-  HotKey.swift          Carbon global hotkey
-  Paster.swift          Synthetic ⌘V into the prior app
-  PanelController.swift  Floating NSPanel host
-  PanelModel.swift      Observable panel state
-  HistoryView.swift     SwiftUI list + search + keyboard nav
-```
 
-## License
+The build does not install the app. For a local signing identity set `CODE_SIGN_IDENTITY` explicitly. Run `./scripts/make-dmg.sh` to package the app in `dist/`.
 
-MIT
+[Architecture](docs/ARCHITECTURE.md) · [Performance measurements](docs/PERFORMANCE.md) · [Contributing](CONTRIBUTING.md) · [Report a vulnerability](SECURITY.md)
+
+## Credits and licensing
+
+Thank you to Nico Banegas for the original application. The upstream code retains its [MIT terms](LICENSES/MIT-upstream.txt). New contributions by jhln22 use [MITNC-1.0](LICENSE), a source-available license with exclusions affecting Anthropic and related parties. Commercial use is permitted for eligible parties subject to the terms. See [NOTICE](NOTICE) for provenance.

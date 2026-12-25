@@ -36,8 +36,8 @@ struct ClipItem: Identifiable, Hashable {
         }
     }
 
-    /// Full (trimmed) text for the row — rendered with a 2-line limit so
-    /// multi-line clips show a couple of lines with a trailing ellipsis.
+    /// Full trimmed text for places that need the whole preview; compact list
+    /// rows use `preview` instead.
     var displayText: String {
         switch kind {
         case .image: return "Image"

@@ -1,0 +1,13 @@
+ClipHistory · maintained by jhln22
+https://github.com/jhln22/ClipHistory
+
+This independent fork incorporates source code from ClipHistory by Nico Banegas.
+https://github.com/Banegasn/clip-history/tree/v1.2
+Upstream commit 20784ba0677a853fcd18455eb9ec8b04471ba59e
+Copyright (c) 2026 Nico Banegas
+The original code remains available under MIT. See LICENSES/MIT-upstream.txt.
+
+Copyright (c) 2026 jhln22
+New contributions in this fork are covered by MITNC-1.0 (see LICENSE).
+This includes changes to the clipboard monitor, paste targeting, storage,
+settings, floating panels and tests. No upstream endorsement is implied.

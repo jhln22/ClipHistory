@@ -4,3 +4,12 @@
 ClipHistory.app/
 *.dmg
 .swiftpm/
+dist/
+*.sqlite*
+*.p12
+*.p8
+*.key
+*.mobileprovision
+.env
+.env.*
+*.xcuserstate

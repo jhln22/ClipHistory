@@ -10,6 +10,7 @@ final class HotKey {
     private var hotKeyRef: EventHotKeyRef?
     private var handlerRef: EventHandlerRef?
     private let onPressed: () -> Void
+    private(set) var registrationStatus: OSStatus = noErr
 
     /// - Parameters:
     ///   - keyCode: a virtual key code, e.g. `kVK_ANSI_V` (9) for "V".
@@ -30,7 +31,12 @@ final class HotKey {
 
         // 'CLIP' signature, id 1 — arbitrary but stable identifier.
         let hotKeyID = EventHotKeyID(signature: OSType(0x434C4950), id: 1)
-        RegisterEventHotKey(keyCode, modifiers, hotKeyID, GetApplicationEventTarget(), 0, &hotKeyRef)
+        registrationStatus = RegisterEventHotKey(
+            keyCode, modifiers, hotKeyID, GetApplicationEventTarget(), 0, &hotKeyRef
+        )
+        if registrationStatus != noErr {
+            NSLog("ClipHistory: failed to register global shortcut (status \(registrationStatus))")
+        }
     }
 
     deinit {

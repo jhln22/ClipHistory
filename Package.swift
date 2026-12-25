@@ -12,6 +12,8 @@ let package = Package(
             // model; we don't need strict Swift 6 isolation for a single-process
             // menu-bar app that lives on the main thread.
             swiftSettings: [.swiftLanguageMode(.v5)]
-        )
+        ),
+        .testTarget(name: "ClipHistoryTests", dependencies: ["ClipHistory"],
+                    swiftSettings: [.swiftLanguageMode(.v5)])
     ]
 )
